@@ -395,7 +395,4 @@ correct manipulator actions, and accurate and consistent KB updates.
     `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia ros2 launch ...`,
   - for evaluation runs, hide the Gazebo window with `gui:=false` (RViz still shows the robot); this alone
     can make the simulation two to three times faster.
-- **Robot far off in RViz, "Detected jump back in time", or nothing moves:** nodes of an earlier run are
-  still running and publish TF and `/clock` next to the new run. Stop the simulation with Ctrl+C in its
-  terminal (closing the Gazebo window also stops the whole launch). To clean up leftovers:
-  `pkill -f "gz sim"; pkill -f "ros-args"; ros2 daemon stop`, then relaunch.
+
