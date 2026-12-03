@@ -62,7 +62,9 @@ def generate_launch_description():
                               description='noisy_odometry broadcasts odom->base_footprint; '
                                           'set false when your filter publishes it'),
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', model_path),
+        # Closing the Gazebo window stops everything, so no stale nodes keep publishing TF.
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(gz_sim)),
-                                 launch_arguments={'gz_args': gz_args}.items()),
+                                 launch_arguments={'gz_args': gz_args,
+                                                   'on_exit_shutdown': 'true'}.items()),
         OpaqueFunction(function=robot_nodes),
     ])
