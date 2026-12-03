@@ -41,7 +41,7 @@ Requirements: Ubuntu 24.04 with **ROS 2 Jazzy Desktop** ([installation guide](ht
 
 ```bash
 # 1. Get the workspace (or unzip it to ~/airb_ws)
-git clone <repository-url> ~/airb_ws
+git clone https://github.com/a7medm0stafa/AIRB_project.git ~/airb_ws
 cd ~/airb_ws
 
 # 2. Install the dependencies (Gazebo Harmonic, ros_gz, ros2_control, Nav2, ...)
@@ -172,13 +172,17 @@ by fusing the sensors with a Kalman filter.
 ### A.2 Baseline: the unfiltered robot
 
 Before writing the filter, measure the problem. Start the simulation with the evaluator, then drive the
-**evaluation route**, a tour through five rooms of about 40 m:
+**evaluation route**: a loop of about 14 m from the living room through the bedroom and the study room
+and back to the start (two doorways and plenty of turning):
 
 ```bash
 ros2 launch airb_simulation bringup.launch.py evaluate:=true results_dir:=~/ms3_results/raw
-# in a second terminal:
-for room in diningroom bathroom studyroom bedroom livingroom; do ros2 run airb_control go_to $room; done
+# in a second terminal, once Nav2 is active:
+for room in bedroom studyroom livingroom; do ros2 run airb_control go_to $room; done
 ```
+
+Since the route ends where it started, the final `/odom` pose shows the accumulated drift directly
+(it should be (0, 0)). Start a new simulation for every run, so that each run starts from the same pose.
 
 Every 5 s the evaluator logs the current error, RMSE and maximum error of `/odom` (and of `/odometry/filtered`
 once it exists). It writes one CSV file per estimate to `results_dir`:
@@ -384,4 +388,11 @@ correct manipulator actions, and accurate and consistent KB updates.
   `airb_simulation/robot_description.py`.
 - Gazebo may log that a native mimic constraint is unsupported for the gripper. This is harmless: the second
   finger follows the first through ros2_control.
+- **Simulation runs slowly:** the real-time factor is shown at the bottom right of the Gazebo window
+  (`RTF`); at an RTF of 0.5 everything takes twice as long. To speed it up:
+  - laptops: plug in and switch the power mode to *Balanced* or *Performance* (`powerprofilesctl set performance`),
+  - laptops with an NVIDIA GPU (hybrid graphics): Gazebo may use the slower built-in GPU; run it on the NVIDIA GPU with
+    `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia ros2 launch ...`,
+  - for evaluation runs, hide the Gazebo window with `gui:=false` (RViz still shows the robot); this alone
+    can make the simulation two to three times faster.
 - **Nothing moves / "Managed nodes" never active:** close every old Gazebo instance (`pkill -f "gz sim"`) and relaunch.

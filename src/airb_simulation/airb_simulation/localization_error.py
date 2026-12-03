@@ -8,7 +8,8 @@ filter) is compared with ground truth in the map frame.
 
 Every `report_period` seconds the current error, RMSE and maximum are logged. The errors are
 also published on /evaluation/<topic>/error and /evaluation/map_tf/error (std_msgs/Float64).
-If `output_dir` is set, one CSV per estimate (and map_tf.csv) is written there at 10 Hz:
+If `output_dir` is set, one CSV per estimate that publishes (and map_tf.csv) is written there
+at 10 Hz:
   time, true_x, true_y, true_yaw, est_x, est_y, est_yaw, position_error, yaw_error
 
 Usage:
@@ -51,14 +52,16 @@ class Track:
         self.name = name
         self.count, self.square_sum, self.maximum, self.last = 0, 0.0, 0.0, 0.0
         self.last_row = -math.inf
+        self.path = Path(output_dir).expanduser() / f'{name}.csv' if output_dir else None
         self.writer = None
-        if output_dir:
-            path = Path(output_dir).expanduser() / f'{name}.csv'
-            path.parent.mkdir(parents=True, exist_ok=True)
-            self.file = path.open('w', newline='')
-            self.writer = csv.writer(self.file)
-            self.writer.writerow(['time', 'true_x', 'true_y', 'true_yaw', 'est_x', 'est_y',
-                                  'est_yaw', 'position_error', 'yaw_error'])
+
+    def open_csv(self):
+        """Create the CSV file (on the first sample, so silent topics leave no empty file)."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.file = self.path.open('w', newline='')
+        self.writer = csv.writer(self.file)
+        self.writer.writerow(['time', 'true_x', 'true_y', 'true_yaw', 'est_x', 'est_y',
+                              'est_yaw', 'position_error', 'yaw_error'])
 
     def add(self, time, truth, estimate):
         error = math.hypot(truth[0] - estimate[0], truth[1] - estimate[1])
@@ -67,7 +70,9 @@ class Track:
         self.square_sum += error * error
         self.maximum = max(self.maximum, error)
         self.last = error
-        if self.writer is not None and time - self.last_row >= CSV_PERIOD:
+        if self.path is not None and time - self.last_row >= CSV_PERIOD:
+            if self.writer is None:
+                self.open_csv()
             self.last_row = time
             values = [*truth, *estimate, error, yaw_error]
             self.writer.writerow([f'{time:.3f}'] + [f'{v:.4f}' for v in values])
