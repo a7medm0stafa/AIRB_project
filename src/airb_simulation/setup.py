@@ -32,6 +32,7 @@ setup(
     entry_points={
         'console_scripts': [
             'noisy_odometry = airb_simulation.noisy_odometry:main',
+            'noisy_imu = airb_simulation.noisy_imu:main',
             'localization_error = airb_simulation.localization_error:main',
         ],
     },

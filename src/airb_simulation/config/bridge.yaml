@@ -14,9 +14,9 @@
   ros_topic_name: /scan
   ros_type_name: sensor_msgs/msg/LaserScan
 - direction: GZ_TO_ROS
-  gz_topic_name: /imu
+  gz_topic_name: /sim/imu
   gz_type_name: gz.msgs.IMU
-  ros_topic_name: /imu
+  ros_topic_name: /sim/imu   # raw Gazebo IMU (no bias); noisy_imu publishes /imu
   ros_type_name: sensor_msgs/msg/Imu
 # Ground truth: for evaluation only, never an input to the students' filter.
 - direction: GZ_TO_ROS

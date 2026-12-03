@@ -2,7 +2,7 @@
 Gazebo Harmonic + course house + TurtleBot3 Waffle Pi with OpenMANIPULATOR-X.
 
 Starts Gazebo, robot_state_publisher, the robot spawner, the ROS <-> Gazebo bridge,
-the arm/gripper controllers and the wheel-odometry node.
+the arm/gripper controllers and the wheel-odometry and IMU nodes.
 
   ros2 launch airb_simulation simulation.launch.py
   ros2 launch airb_simulation simulation.launch.py gui:=false publish_odom_tf:=false
@@ -41,6 +41,8 @@ def robot_nodes(context):
                         '--controller-manager-timeout', '120']),
         Node(package='airb_simulation', executable='noisy_odometry', output='screen',
              parameters=[{'use_sim_time': True, 'publish_tf': publish_tf}]),
+        Node(package='airb_simulation', executable='noisy_imu', output='screen',
+             parameters=[{'use_sim_time': True}]),
     ]
 
 

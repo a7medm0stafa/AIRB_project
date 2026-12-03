@@ -104,7 +104,7 @@ controller_server:
       vy_std: 0.2
       wz_std: 0.4
       vx_max: 0.26   # TurtleBot3 Waffle Pi limits
-      vx_min: -0.26
+      vx_min: -0.10  # reverse slowly, only to get out of tight spots
       vy_max: 0.5
       wz_max: 1.82
       iteration_count: 1

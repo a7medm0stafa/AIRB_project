@@ -8,7 +8,8 @@ module expands its xacro and adapts the result for Gazebo Harmonic:
   * ros2_control hardware  -> gz_ros2_control/GazeboSimSystem (arm + gripper controllers)
   * wheels                 -> Gazebo DiffDrive system (listens on /cmd_vel)
   * 2D LiDAR               -> gpu_lidar on /scan, with Gaussian range noise
-  * IMU                    -> /imu, with gyro/accelerometer noise and bias, no orientation
+  * IMU                    -> /sim/imu, with gyro/accelerometer white noise, no orientation
+                              (the noisy_imu node adds the bias and publishes /imu)
   * ground truth           -> Gazebo OdometryPublisher on /sim/ground_truth/odom
 
 DiffDrive's own odometry is perfect, so it is sent to an unbridged topic; /odom is produced
@@ -29,9 +30,9 @@ WHEEL_RADIUS = 0.033      # [m]
 # Sensor noise of the robot (Gazebo-native, Gaussian).
 LIDAR_RANGE_STDDEV = 0.01      # [m] on every range reading
 IMU_NOISE = {
-    # group: (white-noise stddev, bias mean, bias stddev); the bias is drawn once per run
-    'angular_velocity': (0.005, 0.002, 0.001),     # gyro  [rad/s]
-    'linear_acceleration': (0.05, 0.02, 0.01),     # accel [m/s^2]
+    # group: (white-noise stddev,). Gazebo ignores <bias_mean>, so noisy_imu.py adds the bias.
+    'angular_velocity': (0.005,),        # gyro  [rad/s]
+    'linear_acceleration': (0.05,),      # accel [m/s^2]
 }
 
 
@@ -64,15 +65,15 @@ def _configure_lidar(sensor):
 
 
 def _configure_imu(sensor):
-    _add(sensor, 'topic', '/imu')
+    _add(sensor, 'topic', '/sim/imu')
     _add(sensor, 'gz_frame_id', 'imu_link')
     settings = sensor.find('imu')
     if settings is None:
         settings = _add(sensor, 'imu')
-    for group, (stddev, bias_mean, bias_stddev) in IMU_NOISE.items():
+    for group, (stddev,) in IMU_NOISE.items():
         block = _add(settings, group)
         for axis in 'xyz':
-            _gaussian(_add(block, axis), stddev, bias_mean, bias_stddev)
+            _gaussian(_add(block, axis), stddev)
     # Like a bare gyro/accelerometer chip: no absolute orientation is reported.
     _add(settings, 'enable_orientation', 'false')
 
