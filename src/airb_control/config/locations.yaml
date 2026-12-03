@@ -1,0 +1,11 @@
+# Named goals for `go_to <name>` and /navigator/goal_location.
+# Coordinates are in the map frame, which equals the Gazebo world frame: [x (m), y (m), yaw (deg)].
+# These are examples (last year's room centres). Replace them with the rooms of your own
+# Milestone 2 world model.
+locations:
+  livingroom:  [-2.65,  1.0,  0.0]   # spawn pose
+  diningroom:  [ 4.80,  1.3,  0.0]
+  bedroom:     [-6.30, -0.45, 0.0]
+  studyroom:   [-6.00,  3.0,  0.0]
+  bathroom:    [ 0.90,  3.2,  0.0]
+  storageroom: [ 5.55, -2.8,  0.0]

@@ -1,0 +1,28 @@
+arm_controller:
+  ros__parameters:
+    command_interfaces:
+    - position
+    joints:
+    - joint1
+    - joint2
+    - joint3
+    - joint4
+    state_interfaces:
+    - position
+    - velocity
+controller_manager:
+  ros__parameters:
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:
+      type: position_controllers/GripperActionController
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    update_rate: 100
+    use_sim_time: true
+gripper_controller:
+  ros__parameters:
+    goal_tolerance: 0.001
+    joint: gripper_left_joint
+    allow_stalling: true     # closing on an object stalls the fingers: report success, not abort
+    max_effort: 50.0

@@ -1,0 +1,26 @@
+- direction: GZ_TO_ROS
+  gz_topic_name: /clock
+  gz_type_name: gz.msgs.Clock
+  ros_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+- direction: ROS_TO_GZ
+  gz_topic_name: /cmd_vel
+  gz_type_name: gz.msgs.Twist
+  ros_topic_name: /cmd_vel
+  ros_type_name: geometry_msgs/msg/Twist
+- direction: GZ_TO_ROS
+  gz_topic_name: /scan
+  gz_type_name: gz.msgs.LaserScan
+  ros_topic_name: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+- direction: GZ_TO_ROS
+  gz_topic_name: /imu
+  gz_type_name: gz.msgs.IMU
+  ros_topic_name: /imu
+  ros_type_name: sensor_msgs/msg/Imu
+# Ground truth: for evaluation only, never an input to the students' filter.
+- direction: GZ_TO_ROS
+  gz_topic_name: /sim/ground_truth/odom
+  gz_type_name: gz.msgs.Odometry
+  ros_topic_name: /ground_truth/odom
+  ros_type_name: nav_msgs/msg/Odometry
